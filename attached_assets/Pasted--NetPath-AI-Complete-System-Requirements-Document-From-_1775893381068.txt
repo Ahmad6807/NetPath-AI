@@ -1,0 +1,408 @@
+# NetPath AI – Complete System Requirements Document  
+## From Scratch: Stunning Visualisation + Full AI Search Suite + Authentication + Email
+
+> **Project Name:** NetPath AI  
+> **Goal:** Build a production‑ready, visually stunning web/desktop application for interactive graph‑based search algorithm visualisation, with user accounts, email verification, and a comprehensive set of AI search and optimisation techniques.  
+> **Technology Freedom:** Any language/framework (recommended stack provided).  
+> **Final Output:** A fully functional application with login/signup, email auto‑reply, real‑time graph editing, and 15+ search algorithms with step‑through animation.
+
+---
+
+## 1. Project Overview
+
+NetPath AI is an interactive educational tool that allows users to:
+- Create and edit weighted graphs (nodes and edges) via a drag‑and‑drop canvas.
+- Run multiple search/pathfinding algorithms (uninformed, informed, local search, metaheuristics, adversarial).
+- Visualise algorithm execution step‑by‑step with colour‑coded nodes and edges.
+- Compare algorithm performance (cost, nodes expanded, time).
+- Simulate network congestion and load balancing.
+- **NEW:** User authentication (signup, login) with email verification.
+- **NEW:** Automated thank‑you email upon signup.
+- **NEW:** Persistent storage of user graphs (optional, but recommended).
+
+---
+
+## 2. Core Functionalities
+
+### 2.1 Graph Editor (Canvas)
+- Add/delete nodes (click on canvas, drag to reposition).
+- Add/delete weighted edges (click source, then target, enter weight).
+- Set start (green) and goal (red) nodes.
+- Clear entire graph, load preset demo network.
+- Zoom and pan canvas (for larger graphs).
+- Export/import graph as JSON.
+
+### 2.2 Search & Optimisation Algorithms – Full Suite
+
+All algorithms must produce a step‑by‑step history for visualisation.
+
+| Category | Algorithm | Details |
+|----------|-----------|---------|
+| **Uninformed** | BFS | Unweighted, queue‑based |
+| | DFS | Unweighted, stack‑based (iterative) |
+| | IDDFS | Iterative deepening DFS |
+| | UCS | Uniform Cost Search (Dijkstra) |
+| **Informed** | A* (admissible) | Euclidean heuristic |
+| | A* (non‑admissible) | Squared/overestimate heuristic |
+| | Weighted A* | f = g + w*h, user‑set w |
+| | Best‑First (Greedy) | f = h only |
+| | Beam Search | Beam width k (default 3) |
+| **Bidirectional** | Bi‑UCS / Bi‑BFS | From start and goal simultaneously |
+| **Local Search** | Hill Climbing (load balance) | Penalise congested edges |
+| | Simulated Annealing (load balance) | Probabilistic edge weight adjustment |
+| **Metaheuristic** | Genetic Algorithm (pathfinding) | Population, crossover, mutation |
+| **Adversarial** | Minimax + Alpha‑Beta | Turn‑based game on a small subgraph (demo mode) |
+
+### 2.3 Visualisation & Step‑Through
+- Play/pause, next/previous step, reset animation.
+- Colours:
+  - Start: Green, Goal: Red
+  - Frontier: Yellow
+  - Visited/Expanded: Purple
+  - Current expanded node: Flashing White
+  - Final path: Cyan
+  - Congested edges: Orange
+- Side panel showing:
+  - Algorithm metrics (cost, nodes expanded, time ms, heuristic used)
+  - History slider
+
+### 2.4 Load Balancing & Congestion
+- Manual congestion: click near edge midpoint → double weight.
+- Hill Climbing: automatically multiply all edges with weight ≥ threshold (15) by 1.5.
+- Simulated Annealing load balancing: randomly adjust edge weights with acceptance probability.
+
+### 2.5 User System (Backend)
+- **Signup:** Email, password, name.
+- **Email verification:** Send confirmation link (or a simple thank‑you email with one‑time code).
+- **Login:** JWT or session‑based authentication.
+- **Automated email:** After signup, send “Thank you for supporting NetPath AI” with a brief welcome message.
+- **Optional:** Save user‑created graphs to database (PostgreSQL/MySQL).
+
+---
+
+## 3. Technology Stack Recommendation
+
+To achieve **stunning visuals** and **perfect algorithm results**, I recommend a modern web stack:
+
+| Layer | Technology | Why |
+|-------|------------|-----|
+| **Frontend** | React + TypeScript | Component‑based, state management, great for canvas drawing |
+| **Canvas/Graph** | **Fabric.js** or **React Flow** | Interactive node/edge editing, zoom/pan, styling |
+| **Visualisation** | HTML5 Canvas + WebGL (PixiJS) for smooth animations | High performance for step‑through |
+| **Backend** | Node.js + Express (or Python FastAPI) | Easy async email, JWT |
+| **Database** | PostgreSQL (or MongoDB for simplicity) | Store users, graphs |
+| **Email Service** | Nodemailer (Node) or SMTP (Python) | Send automated emails |
+| **Authentication** | JWT (HTTP‑only cookie) + bcrypt | Secure |
+| **Algorithm Execution** | **Web Workers** (offload heavy algorithms) | Prevent UI freeze |
+| **Styling** | Tailwind CSS + Framer Motion | Modern, stunning UI |
+
+**Alternative (simpler desktop):** Electron + React + SQLite (no separate backend server, but email requires internet). For email, still need a backend or use a third‑party API like EmailJS (client‑side). But recommended: full stack web app.
+
+---
+
+## 4. Detailed Functional Requirements
+
+### 4.1 User Authentication Flow
+
+**Signup Page:**
+- Fields: Full name, Email, Password, Confirm Password.
+- Client‑side validation (email format, password strength).
+- On submit, backend:
+  - Check if email exists.
+  - Hash password (bcrypt, salt rounds 10).
+  - Create user record (email, hashed password, name, verified=false).
+  - Generate a random verification token (or just send a welcome email without verification – for simplicity, we send a thank‑you email immediately and mark as verified).
+  - Send email using Nodemailer (SMTP like Gmail or SendGrid) with subject: “Welcome to NetPath AI” and body: “Thank you for signing up! Your support helps us bring AI education to everyone.”
+  - Return success.
+- User is automatically logged in (set JWT) and redirected to main app.
+
+**Login Page:**
+- Email + password.
+- Backend verifies credentials, returns JWT (expires 7 days).
+- Frontend stores token in localStorage or HTTP‑only cookie (safer).
+
+**Protected Routes:** The main graph editor and algorithm runner require authentication.
+
+### 4.2 Main Application Layout (After Login)
+
+- **Top bar:** Logo, user name, logout button, “Save Graph”, “Load Graph” (optional).
+- **Left panel (collapsible):** Algorithm selector (dropdown with all 15+ algorithms), parameter inputs (weight, beam width, GA pop size, etc.), Run button.
+- **Center canvas (80% width):** Interactive graph editor.
+- **Right panel:** Metrics display, step‑through controls (play, step, reset), colour legend.
+- **Bottom status bar:** Alert messages, current mode (adding node/edge, etc.).
+
+### 4.3 Graph Data Model (Frontend + Backend)
+
+```typescript
+interface Node {
+  id: string;
+  x: number;
+  y: number;
+  label: string;
+}
+
+interface Edge {
+  id: string;
+  source: string;  // node id
+  target: string;
+  weight: number;
+}
+
+interface Graph {
+  nodes: Node[];
+  edges: Edge[];
+}
+```
+
+Backend stores user graphs as JSON in `saved_graphs` table (user_id, graph_name, graph_data, created_at).
+
+### 4.4 Algorithm Implementation Requirements (Backend or Frontend?)
+
+**Option A (recommended):** Implement all algorithms in **TypeScript/JavaScript** so they run in the browser (Web Worker) – no network latency, smooth step‑through.  
+**Option B:** Implement in Node.js and send graph to backend, but step‑through becomes harder.  
+
+**Decision:** Implement algorithms in **pure TypeScript** (or JavaScript) as a separate module. Use `async/await` with `setTimeout` or `requestAnimationFrame` to animate steps without blocking UI.
+
+**Algorithm Interface (same as before):**
+
+```typescript
+interface SearchResult {
+  path: string[];          // node ids
+  cost: number;
+  nodesExpanded: number;
+  elapsedMs: number;
+  history: HistoryStep[];
+  found: boolean;
+  algorithmName: string;
+}
+
+interface HistoryStep {
+  expanded: string | null;   // null for GA/SA generations
+  visited: string[];
+  frontier: string[];
+  pathSoFar: string[];
+  costSoFar: number;
+  f?: number;
+}
+```
+
+All algorithms (BFS, DFS, UCS, A*, Best‑First, Beam, Bidirectional, GA, SA, Minimax) implement this interface.
+
+### 4.5 Step‑Through Animation (Frontend)
+
+- The `history` array is produced by the algorithm when run (synchronously but in a Web Worker to avoid freezing). However, for simplicity, we run it on the main thread but with `setTimeout` between steps? No, we run the whole algorithm first to collect history, then animate. That is fine for graphs up to ~100 nodes. For large graphs, use Web Worker.
+- Animation loop uses `requestAnimationFrame` to step through `history` at user‑controlled speed.
+
+### 4.6 Email Service Setup
+
+- Use **Nodemailer** (Node.js backend) or **Resend** (modern email API).
+- Configure SMTP (e.g., Gmail App Password or SendGrid).
+- Send email after signup:
+
+```javascript
+const transporter = nodemailer.createTransport({...});
+await transporter.sendMail({
+  from: 'noreply@netpathai.com',
+  to: userEmail,
+  subject: 'Thank you for joining NetPath AI!',
+  html: '<h1>Welcome!</h1><p>Thank you for your support. Start creating amazing pathfinding visualizations.</p>'
+});
+```
+
+### 4.7 Stunning Visuals – Specifics
+
+- **Dark/light theme toggle** (dark by default).
+- **Neon glow effects** for nodes and edges (CSS box‑shadow or Canvas shadowBlur).
+- **Smooth node drag** with snapping grid.
+- **Edge curves** (Bezier) for readability when many edges.
+- **Animated weight labels** that pulse when changed.
+- **Algorithm run animation:** While stepping, the expanding node emits a ripple effect.
+- **Confetti** on path found (optional).
+- **Responsive design** – works on tablets and desktops.
+
+---
+
+## 5. Database Schema (PostgreSQL)
+
+```sql
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  verified BOOLEAN DEFAULT true, -- because we send immediate thank you
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE saved_graphs (
+  id SERIAL PRIMARY KEY,
+  user_id INT REFERENCES users(id) ON DELETE CASCADE,
+  graph_name VARCHAR(100),
+  graph_data JSONB NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+No need for verification tokens – we send a thank‑you email directly (no link click required). Simpler.
+
+---
+
+## 6. API Endpoints (Backend)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/auth/signup | Create user, send email, return JWT |
+| POST | /api/auth/login | Authenticate, return JWT |
+| GET | /api/user/graphs | List saved graphs |
+| POST | /api/user/graphs | Save current graph |
+| DELETE | /api/user/graphs/:id | Delete saved graph |
+| GET | /api/algorithms/list | Return list of available algorithms (for frontend dropdown) |
+
+No algorithm endpoints – all algorithms run client‑side.
+
+---
+
+## 7. Algorithm Implementation Details (Pseudo‑code for each)
+
+### 7.1 BFS (unweighted)
+
+```typescript
+function bfs(graph, start, goal): SearchResult {
+  let queue = [start];
+  let parent = {[start]: null};
+  let visited = new Set();
+  let history = [];
+  while (queue.length) {
+    let node = queue.shift();
+    if (visited.has(node)) continue;
+    visited.add(node);
+    history.push({expanded: node, visited: [...visited], frontier: [...queue], ...});
+    if (node === goal) break;
+    for (let neighbor of graph.getNeighbors(node)) {
+      if (!visited.has(neighbor)) {
+        parent[neighbor] = node;
+        queue.push(neighbor);
+      }
+    }
+  }
+  return buildResult(parent, start, goal, history);
+}
+```
+
+### 7.2 Genetic Algorithm (Pathfinding)
+
+- Chromosome: list of node IDs from start to goal (variable length).
+- Initial population: generate 100 random valid paths (random walk avoiding cycles).
+- Fitness = 1 / (total weight + 0.001).
+- Selection: tournament (size 3).
+- Crossover: single‑point (choose random index, swap tails, repair invalid nodes).
+- Mutation: randomly insert/delete/swap nodes.
+- Elitism: keep top 2.
+- Generations: 200.
+- History: after each generation, record best path and cost.
+
+### 7.3 Simulated Annealing for Load Balancing
+
+- Cost function = sum of all edge weights.
+- Neighbour: randomly select an edge, multiply its weight by random(0.8, 1.2).
+- Initial temp = 100, cooling rate = 0.95, iterations per temp = 50.
+- Accept worse solution with probability exp(-Δcost / temp).
+- Return final edge weights and history of best cost per temperature.
+
+### 7.4 Minimax + Alpha‑Beta (Demo)
+
+- Create a small 3x3 grid graph with fixed start/goal.
+- User and AI take turns: user selects an edge to congest (double weight), AI selects an edge to reduce (half weight) or remove congestion.
+- Utility = total path cost from start to goal (computed by UCS).
+- AI uses Minimax depth 3 with Alpha‑Beta pruning.
+- Display board on canvas, show turn indicator.
+
+---
+
+## 8. User Interface Wireframes (Text Description)
+
+**Login/Signup Modal:** Centered card with gradient background, input fields, submit button, link to switch.
+
+**Main Editor:**
+- Top navbar: “NetPath AI” logo, user avatar, “Save”, “Load”, “Logout”.
+- Left sidebar (width 260px):
+  - Algorithm dropdown (styled select).
+  - Dynamic parameters (slider for weight, number input for beam width).
+  - “Run” button (green, large).
+  - “Stop” button.
+- Right sidebar (width 280px):
+  - Metrics card (cost, expanded, time).
+  - Step‑through controls: ⏮️ ⏯️ ⏭️, slider, “Reset”.
+  - Colour legend.
+- Canvas area: full remaining space, with grid background.
+
+**Step‑through mode:** When stepping, a timeline appears at the bottom showing each step as a dot.
+
+---
+
+## 9. Non‑Functional Requirements
+
+- **Performance:** Algorithms on 50‑node graph must complete under 2 seconds. Step‑through animation must be smooth at 60 fps.
+- **Security:** Passwords hashed, JWT stored securely (HTTP‑only cookie). HTTPS required.
+- **Scalability:** Backend can handle 1000 concurrent users (stateless, DB connection pooling).
+- **Cross‑platform:** Works on latest Chrome, Firefox, Edge, Safari.
+- **Deployment:** Docker container + CI/CD (GitHub Actions). Host on Vercel (frontend) + Render/Heroku (backend) or a single VPS.
+
+---
+
+## 10. Deliverables (What the LLM/Development Team Must Produce)
+
+1. **Full source code** (frontend React + TypeScript, backend Node.js + Express).
+2. **Database migration scripts** (SQL).
+3. **Email service configuration** (SMTP settings in `.env`).
+4. **Documentation**:
+   - Setup instructions (clone, install dependencies, environment variables, run dev).
+   - API documentation (Swagger/OpenAPI).
+   - Algorithm explanation (theory + implementation notes).
+5. **Demo video** (screen recording of all features).
+6. **Deployment guide** (Docker, environment variables, SSL).
+
+---
+
+## 11. Development Phases (Suggested Timeline)
+
+| Phase | Duration | Tasks |
+|-------|----------|-------|
+| 1 | 1 week | Project setup, backend authentication, email service, database models |
+| 2 | 2 weeks | Graph editor (canvas, node/edge creation, drag, zoom, preset) |
+| 3 | 2 weeks | Implement all search algorithms (BFS, DFS, UCS, A*, Best‑First, Beam) with history recording |
+| 4 | 1 week | Implement metaheuristics (GA, SA, Hill Climbing) |
+| 5 | 1 week | Implement Minimax demo, bidirectional search |
+| 6 | 1 week | Step‑through UI, metrics display, animation controls |
+| 7 | 1 week | Save/load graphs to backend, user dashboard |
+| 8 | 1 week | Polish visuals, dark mode, responsive design, testing |
+| 9 | 1 week | Deployment, documentation, demo video |
+
+**Total:** ~10 weeks (one person full‑time) or 4‑5 weeks for a small team.
+
+---
+
+## 12. Example User Journey
+
+1. User visits `https://netpathai.com`, clicks **Sign Up**.
+2. Enters name, email, password. Clicks **Create Account**.
+3. Receives an email: “Thank you for supporting NetPath AI!”.
+4. Automatically logged in, sees empty canvas.
+5. Clicks **Load Preset** → a 10‑node network appears.
+6. Sets start (node A) and goal (node J).
+7. Selects “A* (Admissible)” from dropdown, clicks **Run**.
+8. The algorithm runs, shows final path in cyan. Metrics panel displays cost = 24, expanded = 12, time = 45 ms.
+9. Clicks **Step Mode**, uses ▶ to watch node expansions one by one.
+10. Clicks **Congestion** button, clicks on edge A‑B (weight doubles from 5 to 10).
+11. Runs **Hill Climbing Load Balance** – finds another congested edge and multiplies it.
+12. Runs UCS again – new path avoids congested edges.
+13. Saves the graph as “Test Network” for later.
+14. Logs out.
+
+---
+
+## 13. Conclusion
+
+This document provides a **complete blueprint** for building NetPath AI from scratch, including all advanced search algorithms, stunning visuals, user authentication, and automated email. The final product will be a professional, production‑ready web application suitable for educational institutions, AI enthusiasts, and portfolio showcases.
+
+**Now hand this document to your development team or LLM to start coding!**

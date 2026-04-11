@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "NetPath AI"
+version = "1.0.0"
+id = "artifacts/netpath-ai"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18491
+
+[services.development]
+run = "pnpm --filter @workspace/netpath-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/netpath-ai", "run", "build" ]
+publicDir = "artifacts/netpath-ai/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18491"
+BASE_PATH = "/"
