@@ -302,7 +302,6 @@ export default function AppPage() {
           </aside>
         </div>
       </div>
-
       {/* ─── MOBILE LAYOUT (< md) ─── */}
       <div className="flex md:hidden flex-col h-screen w-full bg-black text-white overflow-hidden">
         {/* Mobile Header */}
@@ -332,7 +331,7 @@ export default function AppPage() {
         {/* Run FAB */}
         <button
           onClick={handleRun}
-          className="absolute right-4 bottom-28 z-30 w-14 h-14 rounded-full bg-primary shadow-[0_0_25px_rgba(124,58,237,0.7)] flex items-center justify-center text-white text-xl font-bold active:scale-95 transition-transform"
+          className="absolute right-4 bottom-28 z-30 w-14 h-14 rounded-full bg-primary shadow-[0_0_25px_rgba(124,58,237,0.7)] flex items-center justify-center text-white text-xl font-bold active:scale-95 transition-transform mt-[735px] mb-[735px]"
           style={{ WebkitTapHighlightColor: "transparent" }}
         >▶</button>
 
@@ -501,7 +500,6 @@ export default function AppPage() {
           )}
         </div>
       </div>
-
       {/* ─── SHARED MODALS ─── */}
       {showSaveModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end md:items-center justify-center p-4">
@@ -520,7 +518,6 @@ export default function AppPage() {
           </div>
         </div>
       )}
-
       {showHelp && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end md:items-center justify-center p-4" onClick={() => setShowHelp(false)}>
           <div className="bg-card border border-border rounded-2xl p-5 w-full max-w-md shadow-xl" onClick={e => e.stopPropagation()}>
