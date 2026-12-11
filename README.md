@@ -4,6 +4,8 @@ NetPath AI is an algorithm-visualization app: a React + Vite single-page fronten
 backed by an Express 5 API, with users and saved graphs stored in PostgreSQL
 through Drizzle ORM.
 
+**Live demo:** https://netpath-ai.vercel.app
+
 This repository is a pnpm workspace monorepo.
 
 ## Project layout
