@@ -1,0 +1,9 @@
+{
+  "buildCommand": "pnpm run build && cp artifacts/api-server/dist/*.mjs api/",
+  "outputDirectory": "artifacts/netpath-ai/dist/public",
+  "installCommand": "pnpm install",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/((?!api).*)", "destination": "/index.html" }
+  ]
+}
