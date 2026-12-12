@@ -326,14 +326,15 @@ export default function AppPage() {
         </header>
 
         {/* Canvas fills all remaining space */}
-        <main className="flex-1 relative overflow-hidden min-h-0">{canvasEl}</main>
-
-        {/* Run FAB */}
-        <button
-          onClick={handleRun}
-          className="absolute right-4 bottom-28 z-30 w-14 h-14 rounded-full bg-primary shadow-[0_0_25px_rgba(124,58,237,0.7)] flex items-center justify-center text-white text-xl font-bold active:scale-95 transition-transform mt-[735px] mb-[735px]"
-          style={{ WebkitTapHighlightColor: "transparent" }}
-        >▶</button>
+        <main className="flex-1 relative overflow-hidden min-h-0">
+          {canvasEl}
+          {/* Run button: always visible over the canvas */}
+          <button
+            onClick={handleRun}
+            className="absolute right-3 top-3 z-30 h-11 px-4 rounded-full bg-primary shadow-[0_0_25px_rgba(124,58,237,0.7)] flex items-center gap-1.5 text-white text-sm font-semibold active:scale-95 transition-transform"
+            style={{ WebkitTapHighlightColor: "transparent" }}
+          ><span className="text-base leading-none">▶</span> Run</button>
+        </main>
 
         {/* Mobile Bottom Panel */}
         <div className="shrink-0 z-20 bg-black/95 border-t border-white/10 backdrop-blur-xl">
@@ -420,6 +421,7 @@ export default function AppPage() {
                     </div>
                   )}
 
+                  <button onClick={handleRun} className="w-full bg-primary text-white py-3 rounded-xl text-sm font-semibold shadow-[0_0_15px_rgba(124,58,237,0.5)] hover:brightness-110 active:scale-98 transition-all">▶ Run Algorithm</button>
                   <button onClick={handleReset} className="w-full bg-white/8 text-white/70 py-2.5 rounded-xl text-sm hover:bg-white/15 active:scale-98 transition-all">↺ Reset Visualization</button>
                 </div>
               )}
