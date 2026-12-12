@@ -61,7 +61,6 @@ extra secrets — keep them if you publish future updates with the same signatur
 ```
 app/src/main/java/com/ahmad6807/netpathai/MainActivity.kt   the whole shell
 app/src/main/res/layout/activity_main.xml                   WebView + offline screen
-app/src/main/res/drawable/app_icon.png                      512 px icon
 app/src/main/res/mipmap-*/ic_launcher.png                   legacy icons
 app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png adaptive foreground
 tools/make-icons.py                                         regenerates every icon

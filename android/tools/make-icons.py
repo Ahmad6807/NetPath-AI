@@ -101,9 +101,6 @@ def main() -> None:
     (res / "drawable-xxxhdpi").mkdir(parents=True, exist_ok=True)
     save_png(foreground, res / "drawable-xxxhdpi/ic_launcher_foreground.png")
 
-    (res / "drawable").mkdir(parents=True, exist_ok=True)
-    save_png(legacy_icon(512), res / "drawable/app_icon.png")
-
     for density, pixels in (
         ("mdpi", 48),
         ("hdpi", 72),
