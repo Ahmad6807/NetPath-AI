@@ -1,0 +1,80 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK
+        run: |
+          set -e
+          SDK="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          curl -sSLo "$RUNNER_TEMP/cmdline.zip" \
+            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q "$RUNNER_TEMP/cmdline.zip" -d "$SDK/cmdline-tools"
+          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" \
+            "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Gradle
+        run: |
+          set -e
+          curl -sSLo "$RUNNER_TEMP/gradle.zip" https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
+
+      - name: Build release APK
+        run: |
+          set -e
+          cd android
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle assembleRelease --no-daemon
+
+      - name: Verify and rename
+        run: |
+          set -e
+          cd android
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$BT/aapt" dump badging "$APK" | grep -E "^(package|application-label|launchable-activity|sdkVersion|targetSdkVersion)"
+          "$BT/apksigner" verify --print-certs "$APK"
+          cp "$APK" "NetPathAI-1.0.apk"
+          ls -l NetPathAI-1.0.apk
+
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1.0
+          name: NetPath AI for Android 1.0
+          body: |
+            Signed release build of the NetPath AI Android shell.
+
+            - Package `com.ahmad6807.netpathai`, version 1.0 (versionCode 1)
+            - minSdk 24, targetSdk 35, compileSdk 35
+            - APK: `NetPathAI-1.0.apk`
+
+            Install: open the APK on the phone and allow "install unknown apps"
+            for the browser or file manager that opened it.
+          files: android/NetPathAI-1.0.apk
+          fail_on_unmatched_files: true
